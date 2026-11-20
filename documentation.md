@@ -59,7 +59,7 @@ And the Hurt Hub fields:
 
 Things in the data that shaped the design: a WildcatSync event can have several hosts (one had nine), and Hurt Hub gives a list of organizers and a list of categories too. WildcatSync locations are free text, spelled different ways, and virtual events have a Zoom link there. Hurt Hub titles come HTML-encoded, so the ETL has to clean them.
 
-Neither source has official_status, so we set it ourselves. We also make up the source rows and look up building coordinates by hand. Handshake, department email and student submissions can't be scraped, so those events will be made up.
+We are struggling to scrape handshake data, and the student event submission would be a later feature. So we might make up some student event. 
 
 ## Database design
 
