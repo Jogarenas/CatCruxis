@@ -9,16 +9,8 @@ export function ThisWeek() {
   return (
     <section className="section week-page">
       <div className="page-intro">
-        <span className="eyebrow red-text">Your next seven days</span>
-        <h1>
-          This week
-          <br />
-          at Davidson<span className="red-text">.</span>
-        </h1>
-        <div className="page-intro-bottom">
-          <p>Less scrolling. More showing up.</p>
-          <span className="eyebrow">Demo week / October 12–18, 2026</span>
-        </div>
+        <h1>This week at Davidson</h1>
+        <p>Prototype calendar · October 12–18, 2026</p>
       </div>
       <div className="week-list">
         {[
@@ -47,7 +39,7 @@ export function ThisWeek() {
                       className="week-event"
                       key={e.id}
                     >
-                      <img src={e.image} alt={e.imageAlt} />
+                      <img src={e.thumbnail ?? e.image} alt="" loading="lazy" />
                       <div>
                         <span className="eyebrow red-text">
                           {e.categories.map((c) => c.name).join(" / ")}
@@ -66,8 +58,7 @@ export function ThisWeek() {
                   ))
                 ) : (
                   <p className="muted">
-                    A little breathing room.{" "}
-                    <Link to="/submit">Add your plans.</Link>
+                    No events listed. <Link to="/submit">Submit an event.</Link>
                   </p>
                 )}
               </div>

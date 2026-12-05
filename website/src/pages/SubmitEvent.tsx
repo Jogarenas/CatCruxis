@@ -72,10 +72,13 @@ export function SubmitEvent() {
         categories: categories.filter((c) => selected.includes(c.slug)),
         sources: [{ ...sources[4], ...(url ? { url } : { url: undefined }) }],
         officialStatus: status,
-        image: image || "/images/workshop.jpg",
+        image: image || "/images/student-workshop.jpg",
+        thumbnail: image
+          ? undefined
+          : "/images/thumbnails/student-workshop.webp",
         imageAlt: image
           ? `Submitted image for ${title}`
-          : "People collaborating around a table",
+          : "Students talking in a lecture hall",
         featured: false,
       });
       setSuccess(event);
@@ -90,9 +93,6 @@ export function SubmitEvent() {
       <section className="section success-page">
         <span className="success-icon">
           <Check size={40} />
-        </span>
-        <span className="eyebrow red-text">
-          Good plans deserve good company
         </span>
         <h1>
           You’re on
@@ -126,20 +126,10 @@ export function SubmitEvent() {
   return (
     <section className="section submit-page">
       <div className="submit-intro">
-        <span className="eyebrow red-text">Open invitation</span>
-        <h1>
-          Make a plan.
-          <br />
-          Let campus
-          <br />
-          <span className="red-text">in on it.</span>
-        </h1>
-        <p>
-          Big event or small gathering. If it brings people together, it belongs
-          here.
-        </p>
+        <h1>Submit an event</h1>
+        <p>List an event for the Davidson campus community.</p>
         <div className="submit-aside-note">
-          <span className="eyebrow">A quick heads up</span>
+          <span className="eyebrow">About submissions</span>
           <p>
             This is a frontend demo. Your submission will appear in the guide
             for this session only.
@@ -149,7 +139,7 @@ export function SubmitEvent() {
       </div>
       <form ref={form} className="event-form" onSubmit={submit}>
         <div className="form-heading">
-          <h2>The details.</h2>
+          <h2>Event details</h2>
           <span>* Required</span>
         </div>
         <label>
@@ -290,7 +280,7 @@ export function SubmitEvent() {
               onClick={() => upload.current?.click()}
             >
               <ImagePlus size={26} />
-              <strong>Add a little atmosphere</strong>
+              <strong>Upload an image</strong>
               <span>JPG, PNG, or WebP · up to 5 MB</span>
             </button>
           )}
@@ -305,11 +295,6 @@ export function SubmitEvent() {
           </p>
         )}
         <div className="form-submit">
-          <span>
-            No account needed.
-            <br />
-            Just good plans.
-          </span>
           <button className="button red" type="submit" disabled={busy}>
             {busy ? "Adding your event…" : "Submit Event"}
             <ArrowUpRight size={18} />

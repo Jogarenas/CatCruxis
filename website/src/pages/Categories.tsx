@@ -27,32 +27,21 @@ export function Categories() {
             All interests
           </Link>
         )}
-        <span className="eyebrow red-text">Follow your curiosity</span>
-        <h1>
-          {current ? (
-            current.name
-          ) : (
-            <>
-              Find your
-              <br />
-              kind of thing<span className="red-text">.</span>
-            </>
-          )}
-        </h1>
-        <p>
-          {current
-            ? "A new idea. A familiar passion. A reason to show up."
-            : "There’s more to campus than your usual routine."}
-        </p>
+        <h1>{current ? current.name : "Event categories"}</h1>
+        {!current && <p>Browse Davidson events by subject or activity.</p>}
       </div>
       {current ? (
-        <EventGrid events={filterEvents(events, { category })} />
+        <EventGrid
+          events={filterEvents(events, { category })}
+          headingLevel="h2"
+        />
       ) : (
         <div className="category-grid full-category-grid">
           {categories.map((c) => (
             <CategoryCard
               key={c.id}
               category={c}
+              headingLevel="h2"
               count={
                 events.filter((e) =>
                   e.categories.some((cat) => cat.id === c.id),

@@ -11,6 +11,7 @@ const links = [
 ];
 export function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const menu = useRef<HTMLDialogElement>(null);
   const location = useLocation();
   useEffect(() => {
@@ -32,39 +33,54 @@ export function Header() {
         Skip to content
       </a>
       <header className="site-header">
-        <Link to="/" className="brand-link" aria-label="CatCruxis home">
-          <Logo />
-        </Link>
-        <nav className="desktop-nav" aria-label="Primary navigation">
-          {links.map((link) => (
-            <NavLink to={link.to} end={link.to === "/"} key={link.to}>
-              {link.label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="header-actions">
-          <button
-            className="search-trigger"
-            aria-label="Search campus events (Command or Control K)"
-            onClick={() => setSearchOpen(true)}
-          >
-            <Search size={20} />
-          </button>
-          <Link to="/submit" className="submit-nav">
-            Submit Event <ArrowUpRight size={17} />
+        <div className="header-inner wrap">
+          <Link to="/" className="brand-link" aria-label="CatCruxis home">
+            <Logo campusMark />
           </Link>
-          <button
-            className="menu-trigger"
-            aria-label="Open navigation"
-            onClick={() => menu.current?.showModal()}
-          >
-            <Menu />
-          </button>
+          <nav className="desktop-nav" aria-label="Primary navigation">
+            {links.map((link) => (
+              <NavLink to={link.to} end={link.to === "/"} key={link.to}>
+                {link.label}
+              </NavLink>
+            ))}
+          </nav>
+          <div className="header-actions">
+            <button
+              className="search-trigger"
+              aria-label="Search campus events (Command or Control K)"
+              onClick={() => setSearchOpen(true)}
+            >
+              <Search size={20} />
+            </button>
+            <Link to="/submit" className="submit-nav">
+              Submit event <ArrowUpRight size={17} />
+            </Link>
+            <button
+              className="menu-trigger"
+              aria-label="Open navigation"
+              aria-controls="mobile-navigation"
+              aria-expanded={menuOpen}
+              onClick={() => {
+                menu.current?.showModal();
+                setMenuOpen(true);
+              }}
+            >
+              <Menu />
+            </button>
+          </div>
         </div>
       </header>
-      <dialog aria-label="Campus navigation" className="mobile-menu" ref={menu}>
+      <dialog
+        id="mobile-navigation"
+        aria-label="Campus navigation"
+        className="mobile-menu"
+        ref={menu}
+        onClose={() => setMenuOpen(false)}
+      >
         <div className="dialog-heading">
-          <Logo />
+          <span className="brand-link">
+            <Logo campusMark loading="lazy" />
+          </span>
           <button
             className="circle-button"
             aria-label="Close navigation"
@@ -75,17 +91,21 @@ export function Header() {
         </div>
         <nav aria-label="Mobile navigation">
           {links.map((link) => (
-            <NavLink to={link.to} key={link.to}>
+            <NavLink
+              to={link.to}
+              end={link.to === "/"}
+              key={link.to}
+              onClick={() => menu.current?.close()}
+            >
               {link.label}
               <ArrowUpRight />
             </NavLink>
           ))}
-          <Link to="/submit">
-            Submit Event
+          <Link to="/submit" onClick={() => menu.current?.close()}>
+            Submit event
             <ArrowUpRight />
           </Link>
         </nav>
-        <p>One campus. Every event.</p>
       </dialog>
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>

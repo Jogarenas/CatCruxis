@@ -84,7 +84,7 @@ const seeds: Seed[] = [
     [4, 1],
     ["Entrepreneurship"],
     [3, 5],
-    "workshop",
+    "student-workshop",
     "An idea, a team, and ninety minutes to make something happen.",
   ],
   [
@@ -359,6 +359,7 @@ const photoAlt: Record<string, string> = {
   culture: "Friends gathered around a table sharing a meal",
   academic: "Bookshelves in a light filled library",
   workshop: "Students collaborating around a table",
+  "student-workshop": "Students talking together at a table in a lecture hall",
   career: "People meeting in a creative workspace",
   coding: "A laptop and notebook on a work desk",
   soccer: "A soccer ball on a green field",
@@ -368,7 +369,7 @@ const photoAlt: Record<string, string> = {
   running: "A runner on an outdoor path",
   yoga: "A calm outdoor setting for movement",
   lake: "A peaceful lake surrounded by trees",
-  art: "Visitors exploring a contemporary art gallery",
+  art: "A painting of a group of people gathered outdoors",
 };
 export const mockEvents: CampusEvent[] = seeds.map(
   (
@@ -427,6 +428,7 @@ export const mockEvents: CampusEvent[] = seeds.map(
       sources: srcs.map((id) => sources[id - 1]),
       officialStatus: student ? "student-organized" : "official",
       image: `/images/${photo}.jpg`,
+      thumbnail: `/images/thumbnails/${photo}.webp`,
       imageAlt: photoAlt[photo],
       featured: !!featured,
     };
