@@ -116,10 +116,12 @@ export function EventFilters({
   return (
     <div className="filters">
       <div className="filter-search">
-        <Search size={18} />
+        <label htmlFor="event-search">
+          <Search size={17} aria-hidden="true" /> Search
+        </label>
         <input
+          id="event-search"
           aria-label="Search events"
-          placeholder="Find your next thing…"
           value={value.search}
           onChange={(e) => update("search", e.target.value)}
         />
@@ -146,7 +148,7 @@ export function EventFilters({
         className="filter-sheet"
       >
         <div className="dialog-heading">
-          <h2>Find your thing.</h2>
+          <h2>Event filters</h2>
           <button
             className="circle-button"
             aria-label="Close filters"

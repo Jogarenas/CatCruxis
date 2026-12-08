@@ -4,34 +4,29 @@ import type { CampusEvent } from "../data/types";
 import { datePart, eventDate, eventTime } from "../lib/format";
 export function EventCard({
   event,
-  compact = false,
+  headingLevel = "h3",
 }: {
   event: CampusEvent;
-  compact?: boolean;
+  headingLevel?: "h2" | "h3";
 }) {
+  const Heading = headingLevel;
   return (
-    <Link
-      to={`/events/${event.id}`}
-      className={`event-card group ${compact ? "compact" : ""}`}
-    >
+    <Link to={`/events/${event.id}`} className="event-card">
       <div className="card-image">
-        <img src={event.image} alt={event.imageAlt} loading="lazy" />
-        <span className="date-square">
+        <img src={event.thumbnail ?? event.image} alt="" loading="lazy" />
+        <span className="date-square" aria-hidden="true">
           <span>{datePart(event.startDateTime, "month")}</span>
           <strong>{datePart(event.startDateTime, "day")}</strong>
         </span>
-        <span className="image-arrow">
+        <span className="image-arrow" aria-hidden="true">
           <ArrowUpRight size={21} />
         </span>
-        {event.officialStatus === "student-organized" && (
-          <span className="student-label">Student submitted</span>
-        )}
       </div>
       <div className="card-copy">
         <div className="eyebrow card-category">
           {event.categories.map((c) => c.name).join(" / ")}
         </div>
-        <h3>{event.title}</h3>
+        <Heading>{event.title}</Heading>
         <p className="card-time">
           {eventDate(event.startDateTime)} <span>·</span>{" "}
           {eventTime(event.startDateTime)}
@@ -52,28 +47,23 @@ export function EventCard({
 }
 export function EventGrid({
   events,
-  emptyAction,
+  headingLevel = "h3",
 }: {
   events: CampusEvent[];
-  emptyAction?: () => void;
+  headingLevel?: "h2" | "h3";
 }) {
+  const Heading = headingLevel;
   if (!events.length)
     return (
       <div className="empty-state">
-        <span className="eyebrow">A little too specific?</span>
-        <h3>No events found.</h3>
-        <p>Try another search or open up your filters.</p>
-        {emptyAction && (
-          <button className="button dark" onClick={emptyAction}>
-            Clear filters <ArrowUpRight size={17} />
-          </button>
-        )}
+        <Heading>No events found</Heading>
+        <p>Try a different search or clear your filters.</p>
       </div>
     );
   return (
     <div className="event-grid">
       {events.map((event) => (
-        <EventCard event={event} key={event.id} />
+        <EventCard event={event} headingLevel={headingLevel} key={event.id} />
       ))}
     </div>
   );

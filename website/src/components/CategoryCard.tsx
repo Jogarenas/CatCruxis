@@ -26,23 +26,25 @@ const icons = [
 export function CategoryCard({
   category,
   count,
+  headingLevel = "h3",
 }: {
   category: Category;
   count: number;
+  headingLevel?: "h2" | "h3";
 }) {
   const Icon = icons[category.id - 1];
+  const Heading = headingLevel;
   return (
-    <Link
-      to={`/categories/${category.slug}`}
-      className={`category-card category-${category.id}`}
-    >
+    <Link to={`/categories/${category.slug}`} className="category-card">
       <div className="category-top">
         <Icon size={27} strokeWidth={1.4} />
         <ArrowUpRight size={21} />
       </div>
       <div>
-        <h3>{category.name}</h3>
-        <span>{count} events to explore</span>
+        <Heading>{category.name}</Heading>
+        <span>
+          {count} {count === 1 ? "event" : "events"}
+        </span>
       </div>
     </Link>
   );

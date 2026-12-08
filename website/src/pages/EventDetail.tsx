@@ -60,17 +60,15 @@ export function EventDetail() {
       </div>
       <div className="detail-image">
         <img src={event.image} alt={event.imageAlt} />
-        <span className="detail-image-tag">THE CC / EVENT GUIDE</span>
       </div>
       <div className="detail-body">
         <div className="detail-description">
-          <span className="eyebrow red-text">Make time for this</span>
-          <h2>A little more about it.</h2>
+          <h2>About the event</h2>
           {event.description.split("\n\n").map((p, i) => (
             <p key={i}>{p}</p>
           ))}
           <div className="detail-organizers">
-            <span className="eyebrow">Brought to you by</span>
+            <span className="eyebrow">Organizers</span>
             {event.organizers.map((o) => (
               <Link to={`/?organizer=${o.id}#discover`} key={o.id}>
                 {o.name}
@@ -85,7 +83,7 @@ export function EventDetail() {
             <div>
               <span>Date</span>
               <strong>{eventDate(event.startDateTime, true)}</strong>
-              <small>2026 · Davidson campus time</small>
+              <small>Davidson campus time</small>
             </div>
           </div>
           <div className="info-row">
@@ -102,7 +100,7 @@ export function EventDetail() {
           <div className="info-row">
             <MapPin size={21} />
             <div>
-              <span>Meet us at</span>
+              <span>Location</span>
               <strong>{event.location.name}</strong>
               {event.location.room && <small>{event.location.room}</small>}
             </div>
@@ -141,7 +139,7 @@ export function EventDetail() {
                     href={s.url}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={`View original mock event on ${s.name}`}
+                    aria-label={`View original listing on ${s.name}`}
                   >
                     <ArrowUpRight size={17} />
                   </a>
@@ -165,8 +163,7 @@ export function EventDetail() {
       <section className="section related-section">
         <div className="section-heading">
           <div>
-            <span className="eyebrow red-text">Keep exploring</span>
-            <h2>More your kind of thing.</h2>
+            <h2>Related events</h2>
           </div>
         </div>
         <EventGrid events={related} />

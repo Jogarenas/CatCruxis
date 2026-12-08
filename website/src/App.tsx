@@ -20,7 +20,9 @@ function ScrollManager() {
   useEffect(() => {
     if (hash) {
       requestAnimationFrame(() =>
-        document.querySelector(hash)?.scrollIntoView({ behavior: "instant" }),
+        document
+          .getElementById(hash.slice(1))
+          ?.scrollIntoView({ behavior: "instant" }),
       );
     } else {
       window.scrollTo({ top: 0, behavior: "instant" });
@@ -83,7 +85,7 @@ export default function App() {
       <EventProvider>
         <ScrollManager />
         <Header />
-        <main id="main" className="min-h-[60vh] antialiased">
+        <main id="main" tabIndex={-1} className="min-h-[60vh] antialiased">
           <Content />
         </main>
         <Footer />

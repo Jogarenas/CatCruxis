@@ -1,26 +1,40 @@
-import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useEvents } from "../lib/EventContext";
 import { Logo } from "./Logo";
+
 export function Footer() {
+  const { loading } = useEvents();
+  if (loading) return null;
+
   return (
     <footer className="site-footer">
-      <div className="footer-top">
-        <div>
-          <Link to="/" className="brand-link" aria-label="Back to CatCruxis">
-            <Logo />
-          </Link>
-          <p>One campus. Every event.</p>
+      <div className="footer-inner wrap">
+        <div className="footer-top">
+          <div>
+            <Link to="/" className="brand-link" aria-label="Back to CatCruxis">
+              <Logo loading="lazy" />
+            </Link>
+            <p>An independent Davidson College event guide.</p>
+          </div>
+          <nav className="footer-nav" aria-label="Footer navigation">
+            <Link className="text-link" to="/organizations">
+              Find organizers
+            </Link>
+            <Link className="text-link" to="/submit">
+              Submit event
+            </Link>
+          </nav>
         </div>
-        <Link className="footer-cta" to="/submit">
-          Something happening?
-          <br />
-          Let campus in on it. <ArrowUpRight />
-        </Link>
-      </div>
-      <div className="footer-bottom">
-        <span>Made for Davidson. Made for you.</span>
-        <span>Frontend demo · All events are fictional.</span>
-        <span>THE CC © 2026</span>
+        <div className="footer-bottom">
+          <span>Prototype · Fictional event listings</span>
+          <span>
+            Photos via <a href="https://unsplash.com/license">Unsplash</a>
+            {" and "}
+            <a href="https://commons.wikimedia.org/wiki/File:Chambers_Building,_Davidson_College_(Davidson,_North_Carolina).jpg">
+              Wikimedia Commons
+            </a>
+          </span>
+        </div>
       </div>
     </footer>
   );
