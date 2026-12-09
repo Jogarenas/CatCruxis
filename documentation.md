@@ -14,9 +14,9 @@
 | 01 | Rainul | Jonathan | Rainul & Jonathan |
 | 02 | Jonathan | Rainul | Jonathan & Rainul |
 | 03 | Rainul | Jonathan | Rainul & Jonathan |
-| 04 | Jonathan| Rainul  | Jonathan & Rainul |
+| 04 | Jonathan | Rainul | Jonathan & Rainul |
 | 05 | Rainul | Jonathan | Rainul & Jonathan |
-| 06 | | | |
+| 06 | Jonathan | Rainul | Jonathan & Rainul |
 
 ## Source data
 
@@ -95,12 +95,42 @@ Things in the data that shaped the design: a WildcatSync event can have several 
 
 ### How to rebuild the database
 
-1. Create an empty PostgreSQL test database named `__catcruxis`.
-2. Run the SQL files in `supabase/migrations/` in order: `20261022210318_initial_schema.sql`, `20261030140653_created_modified_times.sql`, then `20261105171601_reference_rows.sql`. These create the tables, timestamp triggers, and three source rows.
-3. Set `DEV_DB_SERVER` in your local `.env` to the PostgreSQL connection URL without a database name.
-4. Open `etl/etl_pipeline.ipynb` with `etl/` as the working directory. Keep `TARGET = "TEST"` and use the saved files in `data/raw/`.
-5. Run the notebook from top to bottom to clean, normalize, and load the data.
-6. Check that all notebook assertions pass and every row in the final verification table has `match = true`.
+1. After applying the final migrations to PROD, drop and recreate the **TEST** database so it starts empty. 
+2. From the repository root, run `supabase db push --db-url "$TEST_DATABASE_URL"` with your TEST connection URL to replay every migration in `supabase/migrations/`.
+3. Set `DEV_DB_SERVER` and `TEST_DB_NAME` in your local `.env`. Open `etl/etl_pipeline.ipynb` with `etl/` as the working directory and keep `TARGET = "TEST"`.
+4. Run the notebook from top to bottom using the same saved files in `data/raw/` that were used for PROD. Confirm that the notebook's checks pass.
+5. Compare the row count of each table and the full results of all 10 queries in [`analyze_database.sql`](analyze_database.sql) on TEST and PROD.
+
+#### Final rebuild results
+
+**Rebuild test date** — December 8, 2026
+
+All nine table counts matched. All ten queries returned nonempty, identical results on TEST and PROD.
+
+| Table | TEST rows | PROD rows |
+|---|---:|---:|
+| `building` | 24 | 24 |
+| `location` | 46 | 46 |
+| `organizer` | 47 | 47 |
+| `category` | 16 | 16 |
+| `event` | 151 | 151 |
+| `event_organizer` | 210 | 210 |
+| `event_category` | 156 | 156 |
+| `event_source` | 153 | 153 |
+| `source` | 3 | 3 |
+
+| Query | TEST rows | PROD rows | Result |
+|---|---:|---:|---|
+| Q1 | 11 | 11 | Equal |
+| Q2 | 20 | 20 | Equal |
+| Q3 | 10 | 10 | Equal |
+| Q4 | 3 | 3 | Equal |
+| Q5 | 145 | 145 | Equal |
+| Q6 | 2 | 2 | Equal |
+| Q7 | 15 | 15 | Equal |
+| Q8 | 5 | 5 | Equal |
+| Q9 | 19 | 19 | Equal |
+| Q10 | 12 | 12 | Equal |
 
 ### ER diagram
 
