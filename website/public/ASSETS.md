@@ -25,7 +25,7 @@ Event images are illustrative photography under the [Unsplash License](https://u
 
 The WebP files in `images/thumbnails` are smaller derivatives for event cards, search, and the week view. Each original image is accessible at `https://images.unsplash.com/<Source image ID>`.
 
-Manrope and DM Sans were downloaded from Google Fonts. They are redistributed under the SIL Open Font License, with full copyright notices and licenses in `fonts/manrope-LICENSE.txt` and `fonts/dmsans-LICENSE.txt`.
+The [Inter variable font](https://github.com/rsms/inter/releases/tag/v4.1) is served locally under the SIL Open Font License. See `fonts/inter-LICENSE.txt` for the full license and copyright notice.
 
 The navigation uses the supplied CatNexusLogo2 artwork, with a smaller derivative for standard displays. The footer and favicon use the repository’s CC mark.
 
