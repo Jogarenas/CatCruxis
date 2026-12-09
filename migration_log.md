@@ -76,3 +76,9 @@ Execution Time: 0.169 ms
 ## 2026-12-08 — Sprint 06 final rebuild
 
 Sprint 06 required no new schema migrations. We replayed the committed migration history on an empty TEST database and reloaded the saved source data. All nine table counts and all ten analysis query results matched PROD. The detailed results are in [documentation.md](documentation.md#final-rebuild-results).
+
+## 2026-12-09: Read-only website events feed
+
+- **Migration file** `supabase/migrations/20261209150000_publish_read_only_events_feed.sql`
+- **What changed** Adds a private event publication table and one read-only view for the web app. The view shows approved events from the existing normalized database.
+- **Rollout** Verify on TEST first. See [website setup](website/README.md) before enabling the Data API in production.

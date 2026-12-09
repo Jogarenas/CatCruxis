@@ -11,6 +11,9 @@ import { Link, useParams } from "react-router-dom";
 import { useEvents } from "../lib/EventContext";
 import { downloadCalendar, eventDate, eventTime } from "../lib/format";
 import { EventGrid } from "../components/EventCard";
+import type { CampusEvent } from "../data/types";
+import { getEventById } from "../lib/events";
+import { usesPublicFeed } from "../lib/publicFeed";
 export function EventDetail() {
   const { id } = useParams();
   const { events } = useEvents();
@@ -18,7 +21,39 @@ export function EventDetail() {
   useEffect(() => {
     setAdded(false);
   }, [id]);
-  const event = events.find((e) => String(e.id) === id || e.slug === id);
+  const listedEvent = events.find((e) => String(e.id) === id || e.slug === id);
+  const [detail, setDetail] = useState<{
+    id: string;
+    event?: CampusEvent;
+    failed?: true;
+  }>();
+  useEffect(() => {
+    if (!usesPublicFeed || !id || listedEvent) return;
+    let active = true;
+    getEventById(id)
+      .then((event) => {
+        if (active) setDetail({ id, event });
+      })
+      .catch(() => {
+        if (active) setDetail({ id, failed: true });
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, listedEvent]);
+  if (usesPublicFeed && !listedEvent && id && detail?.id !== id)
+    return (
+      <p className="section loading-state" role="status">
+        Loading event…
+      </p>
+    );
+  if (!listedEvent && detail?.id === id && detail?.failed)
+    return (
+      <p className="section empty-state" role="alert">
+        This event couldn’t load. Please try again.
+      </p>
+    );
+  const event = listedEvent ?? (detail?.id === id ? detail?.event : undefined);
   if (!event)
     return (
       <section className="section empty-state">
@@ -52,7 +87,9 @@ export function EventDetail() {
           <span className="eyebrow">
             {event.officialStatus === "official"
               ? "Official campus event"
-              : "Student submitted"}
+              : event.published
+                ? "Student-organized event"
+                : "Student submitted"}
           </span>
         </div>
         <h1>{event.title}</h1>
@@ -63,10 +100,9 @@ export function EventDetail() {
       </div>
       <div className="detail-body">
         <div className="detail-description">
-          <h2>About the event</h2>
-          {event.description.split("\n\n").map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
+          {event.description && <h2>About the event</h2>}
+          {event.description &&
+            event.description.split("\n\n").map((p, i) => <p key={i}>{p}</p>)}
           <div className="detail-organizers">
             <span className="eyebrow">Organizers</span>
             {event.organizers.map((o) => (
@@ -126,38 +162,44 @@ export function EventDetail() {
           </button>
           <p role="status" className="calendar-note">
             {added
-              ? "Open the .ics file in your calendar app to add this demo event."
-              : "A fictional event for the prototype."}
+              ? "Open the .ics file in your calendar app to add this event."
+              : event.published
+                ? ""
+                : "A fictional event for the prototype."}
           </p>
-          <div className="found-on">
-            <span className="eyebrow">Found on</span>
-            {event.sources.map((s) => (
-              <div key={s.id}>
-                <span>{s.name}</span>
-                {s.url && (
-                  <a
-                    href={s.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={`View original listing on ${s.name}`}
-                  >
-                    <ArrowUpRight size={17} />
-                  </a>
-                )}
-              </div>
-            ))}
-            {event.sources.find((s) => s.url) && (
-              <a
-                className="text-link"
-                target="_blank"
-                rel="noreferrer"
-                href={event.sources.find((s) => s.url)?.url}
-              >
-                View Original Event <ArrowUpRight size={16} />
-              </a>
-            )}
-            <small>Original links use placeholder URLs in this demo.</small>
-          </div>
+          {event.sources.length > 0 && (
+            <div className="found-on">
+              <span className="eyebrow">Found on</span>
+              {event.sources.map((s) => (
+                <div key={s.id}>
+                  <span>{s.name}</span>
+                  {s.url && (
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`View original listing on ${s.name}`}
+                    >
+                      <ArrowUpRight size={17} />
+                    </a>
+                  )}
+                </div>
+              ))}
+              {event.sources.find((s) => s.url) && (
+                <a
+                  className="text-link"
+                  target="_blank"
+                  rel="noreferrer"
+                  href={event.sources.find((s) => s.url)?.url}
+                >
+                  View Original Event <ArrowUpRight size={16} />
+                </a>
+              )}
+              {!event.published && (
+                <small>Original links use placeholder URLs in this demo.</small>
+              )}
+            </div>
+          )}
         </aside>
       </div>
       <section className="section related-section">

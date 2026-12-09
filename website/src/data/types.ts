@@ -30,6 +30,7 @@ export interface CampusEvent {
   thumbnail?: string;
   imageAlt: string;
   featured: boolean;
+  published?: true;
 }
 export interface EventFilters {
   search: string;

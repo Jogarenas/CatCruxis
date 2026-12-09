@@ -1,8 +1,9 @@
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEvents } from "../lib/EventContext";
-import { filterEvents } from "../lib/events";
-import { campusDay, eventTime } from "../lib/format";
+import { filterEvents, weekDates } from "../lib/events";
+import { campusDay, datePart, eventDate, eventTime } from "../lib/format";
+import { usesPublicFeed } from "../lib/publicFeed";
 export function ThisWeek() {
   const { events } = useEvents();
   const week = filterEvents(events, { date: "week" });
@@ -10,26 +11,18 @@ export function ThisWeek() {
     <section className="section week-page">
       <div className="page-intro">
         <h1>This week at Davidson</h1>
-        <p>Prototype calendar · October 12–18, 2026</p>
+        {!usesPublicFeed && <p>Prototype calendar · October 12–18, 2026</p>}
       </div>
       <div className="week-list">
-        {[
-          "Monday",
-          "Tuesday",
-          "Wednesday",
-          "Thursday",
-          "Friday",
-          "Saturday",
-          "Sunday",
-        ].map((day, i) => {
-          const date = `2026-10-${12 + i}`;
+        {weekDates().map((date) => {
+          const noon = date + "T12:00:00Z";
           const daily = week.filter((e) => campusDay(e.startDateTime) === date);
           return (
-            <section className="week-day" key={day}>
+            <section className="week-day" key={date}>
               <div className="week-day-label">
-                <span>OCT</span>
-                <strong>{12 + i}</strong>
-                <h2>{day}</h2>
+                <span>{datePart(noon, "month")}</span>
+                <strong>{datePart(noon, "day")}</strong>
+                <h2>{eventDate(noon, true).split(",")[0]}</h2>
               </div>
               <div className="week-day-events">
                 {daily.length ? (
@@ -58,7 +51,10 @@ export function ThisWeek() {
                   ))
                 ) : (
                   <p className="muted">
-                    No events listed. <Link to="/submit">Submit an event.</Link>
+                    No events listed.{" "}
+                    {!usesPublicFeed && (
+                      <Link to="/submit">Submit an event.</Link>
+                    )}
                   </p>
                 )}
               </div>

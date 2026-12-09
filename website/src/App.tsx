@@ -15,6 +15,7 @@ import { ThisWeek } from "./pages/ThisWeek";
 import { Categories } from "./pages/Categories";
 import { Organizations } from "./pages/Organizations";
 import { SubmitEvent } from "./pages/SubmitEvent";
+import { usesPublicFeed } from "./lib/publicFeed";
 function ScrollManager() {
   const { pathname, hash, search } = useLocation();
   useEffect(() => {
@@ -63,7 +64,7 @@ function Content() {
       <Route path="/categories" element={<Categories />} />
       <Route path="/categories/:category" element={<Categories />} />
       <Route path="/organizations" element={<Organizations />} />
-      <Route path="/submit" element={<SubmitEvent />} />
+      {!usesPublicFeed && <Route path="/submit" element={<SubmitEvent />} />}
       <Route
         path="*"
         element={

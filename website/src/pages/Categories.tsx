@@ -1,13 +1,13 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { categories } from "../data/categories";
 import { useEvents } from "../lib/EventContext";
-import { filterEvents } from "../lib/events";
+import { eventCategories, filterEvents } from "../lib/events";
 import { CategoryCard } from "../components/CategoryCard";
 import { EventGrid } from "../components/EventCard";
 export function Categories() {
   const { category } = useParams();
   const { events } = useEvents();
+  const categories = eventCategories(events);
   const current = categories.find((c) => c.slug === category);
   if (category && !current)
     return (
