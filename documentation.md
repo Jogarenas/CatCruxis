@@ -213,6 +213,8 @@ Many-to-many relationships: event/organizer, event/category and event/source. Th
 
 #### Functions/procedures
 
+**`fn_set_modified_at()`** is a trigger function used by all nine tables. Before PostgreSQL updates a row, the function sets `NEW.modified_at` to `now()` and returns the updated row. 
+
 **fn_days_until_event(p_start_time TIMESTAMPTZ, p_as_of DATE)** returns an `INTEGER`: how many calendar days from `p_as_of` until the event starts, counted in Davidson's local time (America/New_York).
 
 - `p_start_time`: the event's start time, usually `event.start_time`.
@@ -252,6 +254,10 @@ Some gaps required our own rules. Missing organizers use `Davidson College` or `
 
 ### Design reflection
 
+One of our most useful design changes was separating buildings from locations. Several rooms can belong to the same building. Storing the building name and coordinates once lets each room reference that building and gives us a consistent way to count events by venue.
+
+We used bridge tables because an event can have several organizers, several categories, or several sources. This lets us add a relationship by inserting a row, and unique pairs prevent the same relationship from being entered twice. We kept the base tables normalized and used `vw_event_overview` to give readers one row per event, with organizer names grouped together for display.
+
 ### Deployment and migration reflection
 
 In Sprint 03 we deployed an empty schema, so mistakes were cheap. In Sprint 05 the database already held real data, so every change went in as a new migration (one for the view and function, one for the index), logged in migration_log.md, without editing schema/ or older migrations. These changes only added objects, so no existing rows or notebook code had to change.
@@ -262,7 +268,9 @@ The rebuild test (drop TEST, replay every migration, run the notebook) gave the 
 
 ### Project outcomes and learning
 
-To be written in later sprints.
+By the end of DAT 153, we had loaded 151 campus events from three sources and rebuilt the database from scratch on TEST. All nine table counts matched PROD, and all ten analysis queries returned the same results. Working with real event listings taught us how much data cleaning goes into making a database useful. It also gave us practice with SQL, schema design, migrations, and testing a database after deployment.
+
+We really enjoyed working on this project and are grateful to Professor Benbow for his guidance throughout the course. Building a database around campus events made the work feel relevant to our lives at Davidson and got us more interested in working with data. We look forward to using what we learned in future projects.
 
 ## Acknowledgments
 

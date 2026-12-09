@@ -72,3 +72,7 @@ Execution Time: 0.169 ms
 ```
 
 **Comparison:** Before the index, PostgreSQL ran a `Seq Scan` over all 151 rows of `event`, threw away 137 of them with the filter, and sorted the remaining 14 in a separate `Sort` step (Execution Time: 0.196 ms). With `ix_event_start_time`, it switched to an `Index Scan` that reads only the 14 rows in the date range and returns them already ordered by `start_time`, so the sort step disappears and the estimated cost drops from 16.57 to 11.76 (Execution Time: 0.169 ms). At 151 rows the time saved is tiny and within normal variation. The real gain is the plan: a sequential scan has to read every event, so it grows as events pile up over semesters, while the index scan only touches the week being asked for.
+
+## 2026-12-08 — Sprint 06 final rebuild
+
+Sprint 06 required no new schema migrations. We replayed the committed migration history on an empty TEST database and reloaded the saved source data. All nine table counts and all ten analysis query results matched PROD. The detailed results are in [documentation.md](documentation.md#final-rebuild-results).
