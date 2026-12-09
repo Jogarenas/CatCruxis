@@ -32,7 +32,6 @@
 
 ### Licenses and terms of use
 
-
 - **WildcatSync:** the saved RSS feed supplies no explicit dataset license. Anthology's.
 
 - **Hurt Hub:** no explicit dataset license is recorded in the saved API response.
