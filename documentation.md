@@ -14,18 +14,49 @@
 | 01 | Rainul | Jonathan | Rainul & Jonathan |
 | 02 | Jonathan | Rainul | Jonathan & Rainul |
 | 03 | Rainul | Jonathan | Rainul & Jonathan |
-| 04 | | | |
-| 05 | | | |
-| 06 | | | |
+| 04 | Jonathan | Rainul | Jonathan & Rainul |
+| 05 | Rainul | Jonathan | Rainul & Jonathan |
+| 06 | Jonathan | Rainul | Jonathan & Rainul |
 
 ## Source data
 
-Students find events in a lot of places: WildcatSync, Handshake, Hurt Hub, department emails. CatCruxis puts them in one database. We have two real sources we can pull automatically...and more to come ;
 
-- WildcatSync RSS feed: https://wildcatsync.davidson.edu/events.rss (where student orgs and departments post)
-- Hurt Hub events API: https://hurthub.davidson.edu/wp-json/tribe/events/v1/events (JSON)
+### Datasets and retrieval dates
 
-This is Option 2. The sources decided what our tables look like.
+| Dataset | Where it came from | Retrieved | Saved snapshot |
+|---|---|---|---|
+| WildcatSync public events | Davidson College's Campus Labs Engage [RSS feed](https://wildcatsync.davidson.edu/events.rss), containing public student organization and department events | November 4, 2026 | [`data/raw/wildcatsync.xml`](data/raw/wildcatsync.xml): 106 listings |
+| Hurt Hub events | The Hurt Hub at Davidson College's [events API](https://hurthub.davidson.edu/wp-json/tribe/events/v1/events), provided through WordPress and The Events Calendar | November 4, 2026 | [`data/raw/hurthub.json`](data/raw/hurthub.json): 6 listings |
+| Davidson College Events | Davidson College's [events website](https://www.davidson.edu/events), scraped from the paginated listings and individual event pages | November 4, 2026 | [`data/raw/davidson.json`](data/raw/davidson.json): 45 listings |
+
+
+### Licenses and terms of use
+
+- **WildcatSync:** the saved RSS feed supplies no explicit dataset license. Anthology's.
+
+- **Hurt Hub:** no explicit dataset license is recorded in the saved API response.
+
+- **Davidson College Events:** the [events website](https://www.davidson.edu/events) carries a Davidson College copyright notice and links to the [Davidson College Technology Terms of Service](https://www.davidson.edu/offices-and-services/technology-innovation/it-guidelines-policies/davidson-college-technology-terms-service). Those terms require compliance with copyright and prohibit unauthorized access or interference with services.
+
+The external content is attributed to its original sources through `event_source.source_url`.
+
+### Row origins by database table
+
+This table describes the load implemented in the ETL notebook. “Fabricated” includes project-defined placeholders and fallback values used when a source omits information.
+
+| Database table | Row origin | How rows are produced |
+|---|---|---|
+| `building` | External datasets | Distinct building names parsed and standardized from locations in all three datasets. Latitude and longitude remain NULL in the current ETL. |
+| `location` | External datasets | Distinct building/room pairs parsed from the three datasets and linked to `building`. |
+| `event` | External datasets | Cleaned event details from all three datasets, deduplicated by normalized title and start time. `official_status` is assigned by a ruler rather than supplied by a source.  |
+| `organizer` | External datasets | Distinct WildcatSync hosts and Hurt Hub organizers, with spelling aliases normalized. |
+| `category` | External datasets | Distinct WildcatSync and Hurt Hub categories after cleaning. Events without categories use a default `General` category. |
+| `event_organizer` | External datasets | Generated from each event's organizers |
+| `event_category` | External datasets | Generated from each event's categories, including `General` when no real category is available. |
+| `source` | Migration | Three reference rows—WildcatSync, Hurt Hub, and Davidson College Events—inserted by [`20261105171601_reference_rows.sql`](supabase/migrations/20261105171601_reference_rows.sql). |
+| `event_source` | External datasets | One link per distinct event/source pair, using the original event URL and the source ID from the migration. |
+
+
 
 ### WildcatSync field mapping
 
@@ -58,14 +89,51 @@ And the Hurt Hub fields:
 ### Data characteristics and integration considerations
 
 Things in the data that shaped the design: a WildcatSync event can have several hosts (one had nine), and Hurt Hub gives a list of organizers and a list of categories too. WildcatSync locations are free text, spelled different ways, and virtual events have a Zoom link there. Hurt Hub titles come HTML-encoded, so the ETL has to clean them.
-
-We are struggling to scrape handshake data, and the student event submission would be a later feature. So we might make up some student event. 
-
+ 
 ## Database design
+
+### How to rebuild the database
+
+1. After applying the final migrations to PROD, drop and recreate the **TEST** database so it starts empty. 
+2. From the repository root, run `supabase db push --db-url "$TEST_DATABASE_URL"` with your TEST connection URL to replay every migration in `supabase/migrations/`.
+3. Set `DEV_DB_SERVER` and `TEST_DB_NAME` in your local `.env`. Open `etl/etl_pipeline.ipynb` with `etl/` as the working directory and keep `TARGET = "TEST"`.
+4. Run the notebook from top to bottom using the same saved files in `data/raw/` that were used for PROD. Confirm that the notebook's checks pass.
+5. Compare the row count of each table and the full results of all 10 queries in [`analyze_database.sql`](analyze_database.sql) on TEST and PROD.
+
+#### Final rebuild results
+
+**Rebuild test date** — December 8, 2026
+
+All nine table counts matched. All ten queries returned nonempty, identical results on TEST and PROD.
+
+| Table | TEST rows | PROD rows |
+|---|---:|---:|
+| `building` | 24 | 24 |
+| `location` | 46 | 46 |
+| `organizer` | 47 | 47 |
+| `category` | 16 | 16 |
+| `event` | 151 | 151 |
+| `event_organizer` | 210 | 210 |
+| `event_category` | 156 | 156 |
+| `event_source` | 153 | 153 |
+| `source` | 3 | 3 |
+
+| Query | TEST rows | PROD rows | Result |
+|---|---:|---:|---|
+| Q1 | 11 | 11 | Equal |
+| Q2 | 20 | 20 | Equal |
+| Q3 | 10 | 10 | Equal |
+| Q4 | 3 | 3 | Equal |
+| Q5 | 145 | 145 | Equal |
+| Q6 | 2 | 2 | Equal |
+| Q7 | 15 | 15 | Equal |
+| Q8 | 5 | 5 | Equal |
+| Q9 | 19 | 19 | Equal |
+| Q10 | 12 | 12 | Equal |
 
 ### ER diagram
 
-![ER diagram](images/erd.jpeg)
+![ER diagram](images/erd.jpeg)  
 
 Made in dbdiagram.io from `images/schema.dbml` (copied in the appendix). Each line is a foreign key. The crow's foot end is the table that has the foreign key column. dbdiagram only draws the many side, so the rest is in these rules:
 
@@ -139,19 +207,69 @@ Many-to-many relationships: event/organizer, event/category and event/source. Th
 
 #### Views
 
+**vw_event_overview**: each row is one event. It joins `event`, `location`, `building`, `event_organizer` and `organizer` to show an event's title, description, start and end time, official status, building, room, and all of its organizers combined into one comma-separated field. It's for students browsing what's on, and for anyone making a weekly events report: instead of writing the same five-table join every time, they query one view. Organizers are combined with `STRING_AGG` so an event with several hosts still appears only once. The view is created `WITH (security_invoker = true)`, so it runs with the permissions of whoever queries it.
+
+
 #### Functions/procedures
+
+**`fn_set_modified_at()`** is a trigger function used by all nine tables. Before PostgreSQL updates a row, the function sets `NEW.modified_at` to `now()` and returns the updated row. 
+
+**fn_days_until_event(p_start_time TIMESTAMPTZ, p_as_of DATE)** returns an `INTEGER`: how many calendar days from `p_as_of` until the event starts, counted in Davidson's local time (America/New_York).
+
+- `p_start_time`: the event's start time, usually `event.start_time`.
+- `p_as_of`: the date to count from. Optional; defaults to today in Davidson.
+
+Positive means the event is in the future, 0 means today, negative means it's past. If either input is NULL, it returns NULL.
+
+```sql
+SELECT fn_days_until_event('2026-11-25 23:00+00', '2026-11-19');   -- returns 6
+
+SELECT title, fn_days_until_event(start_time) AS days_until
+FROM vw_event_overview
+ORDER BY start_time;
+```
+
+### Indexes
+
+| Index | Columns | Query it supports |
+|---|---|---|
+| `ix_event_start_time` | `event(start_time)` | "What's on this week?": filtering events by a date range and sorting by start time |
+
+We tested it with `EXPLAIN ANALYZE` on TEST (full plans in `migration_log.md`). Without the index, PostgreSQL ran a Seq Scan over all 151 events and then a separate Sort. With the index, it switched to an Index Scan that reads only the 14 events in that week, already in order (estimated cost 16.57 → 11.76, execution 0.196 ms → 0.169 ms). The time saved is tiny at our size, but a sequential scan grows with the table, while the index scan only reads the requested week.
 
 ## Analysis and reflection questions
 
+
+
 ### Data sourcing and integration
+
+We collected real event listings from WildcatSync's RSS feed, the Hurt Hub's JSON API, and Davidson's events website. These sources had the titles, dates, descriptions, and locations our database needed, but getting the same information from each took some extraeffort. WildcatSync and Hurt Hub provided structured data. For Davidson, we had to follow the listing pages and visit each event page for its details. We saved the raw files so we could repeat the cleaning without downloading everything again.
+
+The main challenge was making the sources fit the same schema without losing information. Some events had several hosts or categories, which supported our decision to use bridge tables. Locations were harder: one field could contain a building, a room, or a Zoom link. We standardized known building names, separated rooms, and used `Online / TBD` for missing or virtual locations. 
+
+We removed cancelled listings, extra spaces, HTML tags, and encoded characters in titles and descriptions. We also removed repeated date and time text from Davidson descriptions. Dates came in different formats, and Davidson times had no time zone, so we treated those as America/New_York and converted all times to UTC. We matched duplicate listings by cleaned title and start time, keeping one event while preserving its source links.
+
+Some gaps required our own rules. Missing organizers use `Davidson College` or `The Hurt Hub`, and missing categories use `General`. We also assign official status ourselves. These defaults help the data fit the schema, but they are assumptions. Coordinates and organizer types remain NULL.  Working with the real data showed us that meeting database constraints and accurately describing an event are separate challenges.
 
 ### Design reflection
 
+One of our most useful design changes was separating buildings from locations. Several rooms can belong to the same building. Storing the building name and coordinates once lets each room reference that building and gives us a consistent way to count events by venue.
+
+We used bridge tables because an event can have several organizers, several categories, or several sources. This lets us add a relationship by inserting a row, and unique pairs prevent the same relationship from being entered twice. We kept the base tables normalized and used `vw_event_overview` to give readers one row per event, with organizer names grouped together for display.
+
 ### Deployment and migration reflection
+
+In Sprint 03 we deployed an empty schema, so mistakes were cheap. In Sprint 05 the database already held real data, so every change went in as a new migration (one for the view and function, one for the index), logged in migration_log.md, without editing schema/ or older migrations. These changes only added objects, so no existing rows or notebook code had to change.
+
+Testing on TEST first caught real problems. Our two TEST databases have different names (_catcruxis and __catcruxis), so when the name was hard-coded in the notebook it broke for one of us. We fixed it by reading TEST_DB_NAME from each person’s .env. We also learned that migrations must be pushed to each TEST database separately. Smaller slips, like a CREATE DATABASE missing its semicolon and wrong filenames in the migration log, were caught and fixed before reaching PROD.
+
+The rebuild test (drop TEST, replay every migration, run the notebook) gave the same row counts as before, proving the database can be rebuilt from the repository alone. Our main lesson: most problems came from setup and naming, not SQL, and TEST is where we found them.
 
 ### Project outcomes and learning
 
-To be written in later sprints.
+By the end of DAT 153, we had loaded 151 campus events from three sources and rebuilt the database from scratch on TEST. All nine table counts matched PROD, and all ten analysis queries returned the same results. Working with real event listings taught us how much data cleaning goes into making a database useful. It also gave us practice with SQL, schema design, migrations, and testing a database after deployment.
+
+We really enjoyed working on this project and are grateful to Professor Benbow for his guidance throughout the course. Building a database around campus events made the work feel relevant to our lives at Davidson and got us more interested in working with data. We look forward to using what we learned in future projects.
 
 ## Acknowledgments
 

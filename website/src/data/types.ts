@@ -27,6 +27,7 @@ export interface CampusEvent {
   sources: Source[];
   officialStatus: "official" | "student-organized";
   image: string;
+  thumbnail?: string;
   imageAlt: string;
   featured: boolean;
 }

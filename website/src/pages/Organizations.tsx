@@ -15,11 +15,10 @@ export function Organizations() {
   return (
     <section className="section organizations-page">
       <div className="page-intro">
-        <span className="eyebrow red-text">The people who make it happen</span>
-        <h1>
-          Find your people<span className="red-text">.</span>
-        </h1>
-        <p>Campus centers, student communities, and everyone in between.</p>
+        <h1>Event organizers</h1>
+        <p>
+          Find events from Davidson departments, centers, and student groups.
+        </p>
       </div>
       <label className="org-search">
         <Search size={18} />
@@ -46,7 +45,7 @@ export function Organizations() {
                     e.organizers.some((org) => org.id === o.id),
                   ).length
                 }{" "}
-                upcoming demo events
+                listed events
               </span>
               <ArrowUpRight />
             </div>
