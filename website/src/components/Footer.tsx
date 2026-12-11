@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useEvents } from "../lib/EventContext";
 import { Logo } from "./Logo";
+import { usesPublicFeed } from "../lib/publicFeed";
 
 export function Footer() {
   const { loading } = useEvents();
@@ -20,13 +21,15 @@ export function Footer() {
             <Link className="text-link" to="/organizations">
               Find organizers
             </Link>
-            <Link className="text-link" to="/submit">
-              Submit event
-            </Link>
+            {!usesPublicFeed && (
+              <Link className="text-link" to="/submit">
+                Submit event
+              </Link>
+            )}
           </nav>
         </div>
         <div className="footer-bottom">
-          <span>Prototype · Fictional event listings</span>
+          {!usesPublicFeed && <span>Prototype · Fictional event listings</span>}
           <span>
             Photos via <a href="https://unsplash.com/license">Unsplash</a>
             {" and "}

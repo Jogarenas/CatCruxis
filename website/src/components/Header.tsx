@@ -3,6 +3,7 @@ import { ArrowUpRight, Menu, Search, X } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { SearchDialog } from "./SearchDialog";
 import { Logo } from "./Logo";
+import { usesPublicFeed } from "../lib/publicFeed";
 const links = [
   { to: "/", label: "Discover" },
   { to: "/this-week", label: "This Week" },
@@ -52,9 +53,11 @@ export function Header() {
             >
               <Search size={20} />
             </button>
-            <Link to="/submit" className="submit-nav">
-              Submit event <ArrowUpRight size={17} />
-            </Link>
+            {!usesPublicFeed && (
+              <Link to="/submit" className="submit-nav">
+                Submit event <ArrowUpRight size={17} />
+              </Link>
+            )}
             <button
               className="menu-trigger"
               aria-label="Open navigation"
@@ -101,10 +104,12 @@ export function Header() {
               <ArrowUpRight />
             </NavLink>
           ))}
-          <Link to="/submit" onClick={() => menu.current?.close()}>
-            Submit event
-            <ArrowUpRight />
-          </Link>
+          {!usesPublicFeed && (
+            <Link to="/submit" onClick={() => menu.current?.close()}>
+              Submit event
+              <ArrowUpRight />
+            </Link>
+          )}
         </nav>
       </dialog>
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />

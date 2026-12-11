@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { Category } from "../data/types";
+import { usesPublicFeed } from "../lib/publicFeed";
 const icons = [
   BookOpen,
   Briefcase,
@@ -32,7 +33,7 @@ export function CategoryCard({
   count: number;
   headingLevel?: "h2" | "h3";
 }) {
-  const Icon = icons[category.id - 1];
+  const Icon = usesPublicFeed ? BookOpen : (icons[category.id - 1] ?? BookOpen);
   const Heading = headingLevel;
   return (
     <Link to={`/categories/${category.slug}`} className="category-card">

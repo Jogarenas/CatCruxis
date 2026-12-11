@@ -25,4 +25,4 @@ DAT 153: Database Programming, Davidson College, Fall 2026. With the man himself
 
 ## Frontend prototype
 
-The first CatCruxis frontend is built with React, TypeScript, Vite, Tailwind CSS, and React Router. All 30 seeded events are fictional development content. This version has no backend, authentication, or external event integrations.
+The first CatCruxis frontend is built with React, TypeScript, Vite, Tailwind CSS, and React Router. All 30 seeded events are fictional development content. With Supabase configured, the website reads approved events from the existing CatCruxis database. See the [website setup](website/README.md).

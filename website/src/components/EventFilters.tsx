@@ -1,8 +1,8 @@
 import { useRef } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import type { CampusEvent, EventFilters as Filters } from "../data/types";
-import { categories } from "../data/categories";
-import { sources } from "../data/sources";
+import { eventCategories, eventSources } from "../lib/events";
+import { usesPublicFeed } from "../lib/publicFeed";
 import { campusDay } from "../lib/format";
 export function EventFilters({
   value,
@@ -32,7 +32,9 @@ export function EventFilters({
           onChange={(e) => update("date", e.target.value)}
         >
           <option value="">Any date</option>
-          <option value="week">This week · Oct 12–18</option>
+          <option value="week">
+            {usesPublicFeed ? "This week" : "This week · Oct 12–18"}
+          </option>
           {[...new Set(events.map((e) => campusDay(e.startDateTime)))]
             .sort()
             .map((day) => (
@@ -53,7 +55,7 @@ export function EventFilters({
           onChange={(e) => update("category", e.target.value)}
         >
           <option value="">All interests</option>
-          {categories.map((c) => (
+          {eventCategories(events).map((c) => (
             <option key={c.id} value={c.slug}>
               {c.name}
             </option>
@@ -93,7 +95,7 @@ export function EventFilters({
           onChange={(e) => update("source", e.target.value)}
         >
           <option value="">All sources</option>
-          {sources.map((s) => (
+          {eventSources(events).map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
             </option>

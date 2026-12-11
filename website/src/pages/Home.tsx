@@ -8,8 +8,8 @@ import { EventGrid } from "../components/EventCard";
 import { EventFilters } from "../components/EventFilters";
 import { CategoryCard } from "../components/CategoryCard";
 import { useEvents } from "../lib/EventContext";
-import { emptyFilters, filterEvents } from "../lib/events";
-import { categories } from "../data/categories";
+import { emptyFilters, eventCategories, filterEvents } from "../lib/events";
+import { usesPublicFeed } from "../lib/publicFeed";
 import type { EventFilters as Filters } from "../data/types";
 export function Home() {
   const { events } = useEvents();
@@ -56,13 +56,15 @@ export function Home() {
             </span>
             <ArrowUpRight size={22} aria-hidden="true" />
           </Link>
-          <Link to="/submit">
-            <span>
-              <strong>Submit an event</strong>
-              <small>Share your group’s plans</small>
-            </span>
-            <ArrowUpRight size={22} aria-hidden="true" />
-          </Link>
+          {!usesPublicFeed && (
+            <Link to="/submit">
+              <span>
+                <strong>Submit an event</strong>
+                <small>Share your group’s plans</small>
+              </span>
+              <ArrowUpRight size={22} aria-hidden="true" />
+            </Link>
+          )}
         </nav>
       </section>
       <FeaturedEvents events={featured} />
@@ -117,7 +119,7 @@ export function Home() {
             </Link>
           </div>
           <div className="category-grid">
-            {categories.map((category) => (
+            {eventCategories(events).map((category) => (
               <CategoryCard
                 category={category}
                 count={
@@ -133,28 +135,30 @@ export function Home() {
       </section>
 
       <CampusChapters />
-      <section className="organizer-band" aria-labelledby="organizer-heading">
-        <div className="wrap organizer-content">
-          <div>
-            <h2 id="organizer-heading">For Davidson organizers</h2>
-            <p>
-              Add the details so Davidson students can find your event in the
-              guide.
-            </p>
-            <Link to="/submit" className="button red">
-              Submit event <ArrowRight size={18} />
-            </Link>
+      {!usesPublicFeed && (
+        <section className="organizer-band" aria-labelledby="organizer-heading">
+          <div className="wrap organizer-content">
+            <div>
+              <h2 id="organizer-heading">For Davidson organizers</h2>
+              <p>
+                Add the details so Davidson students can find your event in the
+                guide.
+              </p>
+              <Link to="/submit" className="button red">
+                Submit event <ArrowRight size={18} />
+              </Link>
+            </div>
+            <img
+              className="organizer-photo"
+              src="/images/thumbnails/culture.webp"
+              alt=""
+              width={640}
+              height={427}
+              loading="lazy"
+            />
           </div>
-          <img
-            className="organizer-photo"
-            src="/images/thumbnails/culture.webp"
-            alt=""
-            width={640}
-            height={427}
-            loading="lazy"
-          />
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }
